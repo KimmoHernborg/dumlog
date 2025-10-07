@@ -3,12 +3,14 @@
   "license": "MIT",
   "version": "1.0.0",
   "scripts": {
-    "dev": "bun run --hot src/index.ts"
+    "dev": "bun run --hot src/index.ts",
+    "start": "bun run src/index.ts"
   },
   "dependencies": {
     "hono": "^4.9.10"
   },
   "devDependencies": {
     "@types/bun": "latest"
-  }
+  },
+  "packageManager": "bun@1.2.22"
 }
