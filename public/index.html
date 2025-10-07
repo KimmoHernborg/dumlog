@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dumlog</title>
+    <style>
+      html {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background-color: #333;
+        color: #eee;
+        font-family: Arial, sans-serif;
+        margin: 2em;
+      }
+      container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .logContainer {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      h1 {
+        font-size: 4rem;
+        letter-spacing: -0.09em;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        margin: 0;
+        color: #ccc;
+      }
+      pre {
+        background: #222;
+        border-radius: 5px;
+        min-height: 50vh;
+        padding: 1em;
+        overflow: auto;
+      }
+      #logs {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        flex-grow: 1;
+      }
+    </style>
+    <script>
+      function logToHtml(log) {
+        console.log(log.msg);
+        return `// ${log.ts}\n${JSON.stringify(log.msg, null, 2)}\n`;
+      }
+      async function fetchLogs() {
+        try {
+          const response = await fetch("/api/logs");
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          const logs = await response.json();
+          // console.log("Logs:", logs);
+
+          document.getElementById("logs").textContent = logs
+            .map((log) => logToHtml(log))
+            .join("\n");
+        } catch (error) {
+          console.error("Failed to fetch logs:", error);
+        }
+      }
+
+      // Fetch logs every 5 seconds
+      // setInterval(fetchLogs, 5000);
+
+      // Initial fetch
+      fetchLogs();
+
+      // Connect to WebSocket for real-time updates
+      const wl = window.location;
+      const wp = wl.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${wp}//${wl.host}/ws`);
+      ws.onmessage = (event) => {
+        document.getElementById("logs").textContent =
+          logToHtml(JSON.parse(event.data)) +
+          "\n" +
+          document.getElementById("logs").textContent;
+      };
+    </script>
+  </head>
+  <body>
+    <container>
+      <div>
+        <h1>dumlog</h1>
+        A simple logging service. Send POST requests with JSON payloads to
+        <code>/api/log</code>.
+      </div>
+      <div class="logContainer">
+        <h2>Logs</h2>
+        <pre><code id="logs"></code></pre>
+      </div>
+    </container>
+  </body>
+</html>
