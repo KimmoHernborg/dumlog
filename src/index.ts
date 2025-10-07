@@ -23,7 +23,7 @@ function ts(): string {
 
 /** Trim logs to a maximum length */
 function trimLog(maxLen: number = 100) {
-  logs = logs.slice(-maxLen);
+  logs = logs.slice(0, maxLen); // Keep the top log entries
 }
 
 app.get("/", async (c) => {
