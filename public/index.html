@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="favicon.png" />
     <title>dumlog</title>
     <style>
       html {
@@ -67,7 +68,19 @@
     <script>
       function logToHtml(log) {
         console.log(log.msg);
-        return `// ${log.ts}\n${JSON.stringify(log.msg, null, 2)}\n`;
+        return (
+          log.ts +
+          "  " +
+          (Array.isArray(log.msg)
+            ? log.msg
+                .map((item) =>
+                  typeof item === "object"
+                    ? JSON.stringify(item, null, 2)
+                    : item
+                )
+                .join(" ")
+            : JSON.stringify(log.msg, null, 2))
+        );
       }
       async function fetchLogs() {
         try {

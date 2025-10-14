@@ -16,9 +16,7 @@ const app = new Hono();
 
 /** Get timestamp (current time) */
 function ts(): string {
-  return Intl.DateTimeFormat("sv-SE", {
-    timeStyle: "medium",
-  }).format(new Date());
+  return new Date().toISOString();
 }
 
 /** Trim logs to a maximum length */
@@ -29,6 +27,11 @@ function trimLog(maxLen: number = 100) {
 app.get("/", async (c) => {
   const index = await Bun.file("./public/index.html").text();
   return c.text(index, 200, { "Content-Type": "text/html" });
+});
+
+app.get("/favicon.png", async (c) => {
+  const favicon = await Bun.file("./public/favicon.png").arrayBuffer();
+  return c.body(favicon, 200, { "Content-Type": "image/png" });
 });
 
 // app.get("*", serveStatic({ root: "./public" }));
