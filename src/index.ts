@@ -53,6 +53,12 @@ app.post("/api/log", async (c) => {
   return c.json({ result: true });
 });
 
+app.post("/api/clear", (c) => {
+  logs = [];
+  broadcastClear();
+  return c.json({ result: true });
+});
+
 // WebSocket endpoint for real-time log updates
 let wsClients = new Set<WSContext<any>>();
 app.get(
@@ -76,6 +82,13 @@ function broadcastLog(log: Log) {
   const logStr = JSON.stringify(log);
   wsClients.forEach((ws) => {
     ws.send(logStr);
+  });
+}
+
+// Broadcast clear to all connected WebSocket clients
+function broadcastClear() {
+  wsClients.forEach((ws) => {
+    ws.send(JSON.stringify({ type: "clear" }));
   });
 }
 

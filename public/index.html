@@ -25,6 +25,19 @@
         flex-direction: column;
         align-items: stretch;
       }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .header button {
+        background: #555;
+        color: #eee;
+        border: none;
+        padding: 0.5em 1em;
+        border-radius: 5px;
+        cursor: pointer;
+      }
       h1 {
         font-size: 4rem;
         letter-spacing: -0.09em;
@@ -73,21 +86,29 @@
         }
       }
 
-      // Fetch logs every 5 seconds
-      // setInterval(fetchLogs, 5000);
-
       // Initial fetch
       fetchLogs();
+
+      // Clear logs
+      function clearLogs() {
+        fetch("/api/clear", { method: "POST" });
+        document.getElementById("logs").textContent = "";
+      }
 
       // Connect to WebSocket for real-time updates
       const wl = window.location;
       const wp = wl.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${wp}//${wl.host}/ws`);
       ws.onmessage = (event) => {
-        document.getElementById("logs").textContent =
-          logToHtml(JSON.parse(event.data)) +
-          "\n" +
-          document.getElementById("logs").textContent;
+        const data = JSON.parse(event.data);
+        if (data.type === "clear") {
+          document.getElementById("logs").textContent = "";
+        } else {
+          document.getElementById("logs").textContent =
+            logToHtml(data) +
+            "\n" +
+            document.getElementById("logs").textContent;
+        }
       };
     </script>
   </head>
@@ -99,7 +120,10 @@
         <code>/api/log</code>.
       </div>
       <div class="logContainer">
-        <h2>Logs</h2>
+        <div class="header">
+          <h2>Logs</h2>
+          <button onclick="clearLogs()">Clear</button>
+        </div>
         <pre><code id="logs"></code></pre>
       </div>
     </container>
