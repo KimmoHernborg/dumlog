@@ -20,7 +20,7 @@ function ts(): string {
 }
 
 /** Trim logs to a maximum length */
-function trimLog(maxLen: number = 100) {
+function trimLog(maxLen: number = 10_000) {
   logs = logs.slice(0, maxLen); // Keep the top log entries
 }
 
