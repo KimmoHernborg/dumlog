@@ -39,6 +39,25 @@
         border-radius: 5px;
         cursor: pointer;
       }
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: #ccc;
+        font-size: 0.9rem;
+      }
+      .user-info button {
+        background: #444;
+        color: #eee;
+        border: none;
+        padding: 0.3em 0.8em;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 0.85rem;
+      }
+      .user-info button:hover {
+        background: #555;
+      }
       h1 {
         font-size: 4rem;
         letter-spacing: -0.09em;
@@ -66,6 +85,27 @@
       }
     </style>
     <script>
+      // Fetch user info
+      async function fetchUserInfo() {
+        try {
+          const response = await fetch("/auth/user");
+          const data = await response.json();
+          if (data.authenticated && data.user) {
+            const userInfo = document.getElementById("user-info");
+            userInfo.innerHTML = `
+              <span>Logged in as: ${data.user.name || data.user.email || data.user.id}</span>
+              <button onclick="logout()">Logout</button>
+            `;
+          }
+        } catch (error) {
+          console.error("Failed to fetch user info:", error);
+        }
+      }
+
+      function logout() {
+        window.location.href = "/auth/logout";
+      }
+
       function logToHtml(log) {
         console.log(log.msg);
         return (
@@ -101,6 +141,7 @@
 
       // Initial fetch
       fetchLogs();
+      fetchUserInfo();
 
       // Clear logs
       function clearLogs() {
@@ -128,7 +169,10 @@
   <body>
     <container>
       <div>
-        <h1>dumlog</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h1>dumlog</h1>
+          <div id="user-info" class="user-info"></div>
+        </div>
         A simple logging service. Send POST requests with JSON payloads to
         <code>/api/log</code>.
       </div>

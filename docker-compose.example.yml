@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  dumlog:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Server configuration
+      - PORT=3000
+      
+      # OpenID Connect authentication (set to true to enable)
+      - OIDC_ENABLED=false
+      
+      # OIDC Provider configuration (required when OIDC_ENABLED=true)
+      # For Pocket ID, use your Pocket ID instance URL
+      - OIDC_ISSUER=https://your-pocketid-instance.com
+      - OIDC_CLIENT_ID=your-client-id
+      - OIDC_CLIENT_SECRET=your-client-secret
+      - OIDC_REDIRECT_URI=http://localhost:3000/auth/callback
+      
+      # Session secret (change this in production!)
+      - SESSION_SECRET=change-this-secret-in-production
+    restart: unless-stopped
