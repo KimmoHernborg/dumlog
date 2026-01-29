@@ -1,0 +1,83 @@
+# =============================================================================
+# dumlog Docker Compose Example
+# =============================================================================
+# Copy this file to docker-compose.yml and modify as needed
+#
+# Usage:
+#   docker-compose up -d
+#
+# With custom env file:
+#   docker-compose --env-file .env up -d
+
+services:
+  dumlog:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Server Configuration
+      - PORT=3000
+
+      # =========================================================================
+      # OpenID Connect Authentication
+      # =========================================================================
+      # Set to "true" to require authentication for the web interface
+      - OIDC_ENABLED=false
+
+      # =========================================================================
+      # Pocket ID Configuration
+      # =========================================================================
+      # To use Pocket ID as your OIDC provider:
+      #
+      # 1. Deploy Pocket ID (https://github.com/pocket-id/pocket-id)
+      #    docker run -d -p 8080:80 ghcr.io/pocket-id/pocket-id:latest
+      #
+      # 2. Complete initial setup and create an admin account
+      #
+      # 3. Create an OIDC Client:
+      #    - Go to Settings -> OIDC Clients -> Add Client
+      #    - Name: dumlog
+      #    - Callback URLs: http://localhost:3000/auth/callback
+      #                     (add your production URL as well)
+      #    - Save and copy the Client ID and Client Secret
+      #
+      # 4. Update the values below:
+      - OIDC_ISSUER=https://your-pocketid-instance.com
+      - OIDC_CLIENT_ID=your-client-id
+      - OIDC_CLIENT_SECRET=your-client-secret
+      - OIDC_REDIRECT_URI=http://localhost:3000/auth/callback
+
+      # =========================================================================
+      # Session Configuration
+      # =========================================================================
+      # IMPORTANT: Change this to a secure random string in production!
+      # Generate with: openssl rand -base64 32
+      - SESSION_SECRET=change-this-to-a-secure-random-string
+
+    restart: unless-stopped
+
+    # Optional: Add healthcheck
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/logs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# =============================================================================
+# Example with Pocket ID included
+# =============================================================================
+# Uncomment the following to run Pocket ID alongside dumlog:
+#
+#   pocket-id:
+#     image: ghcr.io/pocket-id/pocket-id:latest
+#     ports:
+#       - "8080:80"
+#     volumes:
+#       - pocket-id-data:/app/data
+#     environment:
+#       - PUBLIC_APP_URL=http://localhost:8080
+#     restart: unless-stopped
+#
+# volumes:
+#   pocket-id-data:
