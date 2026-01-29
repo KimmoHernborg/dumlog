@@ -1,10 +1,8 @@
 import { Hono } from "hono";
 import { upgradeWebSocket, websocket } from "hono/bun";
-// import { html } from "hono/html";
 import { WSContext } from "hono/ws";
-import { CookieStore, sessionMiddleware } from "hono-sessions";
+import { CookieStore, sessionMiddleware, Session } from "hono-sessions";
 import * as client from "openid-client";
-// import { serveStatic } from "hono/bun";
 
 // Types
 type Log = {
@@ -23,12 +21,21 @@ type SessionData = {
   returnTo?: string;
 };
 
+type Env = {
+  Variables: {
+    session: Session<SessionData>;
+    session_key_rotation: boolean;
+  };
+};
+
 // App vars
 let logs: Log[] = [];
-const app = new Hono();
+const app = new Hono<Env>();
 
 // OIDC Configuration from environment variables
-const OIDC_ENABLED = process.env.OIDC_ENABLED === "true";
+const OIDC_ENABLED = ["true", "1", "yes"].includes(
+  (process.env.OIDC_ENABLED || "").toLowerCase(),
+);
 const OIDC_ISSUER = process.env.OIDC_ISSUER || "";
 const OIDC_CLIENT_ID = process.env.OIDC_CLIENT_ID || "";
 const OIDC_CLIENT_SECRET = process.env.OIDC_CLIENT_SECRET || "";
@@ -58,7 +65,7 @@ async function initOIDC() {
     config = await client.discovery(
       issuerUrl,
       OIDC_CLIENT_ID,
-      OIDC_CLIENT_SECRET
+      OIDC_CLIENT_SECRET,
     );
     console.log(`OIDC client initialized for ${OIDC_ISSUER}`);
   } catch (error) {
@@ -80,7 +87,7 @@ app.use(
       path: "/",
       httpOnly: true,
     },
-  })
+  }),
 );
 
 // Auth middleware - protect routes when OIDC is enabled
@@ -144,7 +151,7 @@ app.get("/auth/callback", async (c) => {
     config.serverMetadata(),
     config.clientMetadata(),
     currentUrl,
-    session.state
+    session.state,
   );
 
   if (client.isOAuth2Error(params)) {
@@ -164,12 +171,12 @@ app.get("/auth/callback", async (c) => {
     const userinfoResponse = await client.fetchUserInfo(
       config,
       tokens.access_token,
-      claims.sub
+      claims.sub,
     );
     const userinfo = await client.processUserInfoResponse(
       config,
       claims.sub,
-      userinfoResponse
+      userinfoResponse,
     );
 
     session.user = {
@@ -262,7 +269,7 @@ app.get(
         console.log("[ws] disconnected");
       },
     };
-  })
+  }),
 );
 
 // Broadcast new logs to all connected WebSocket clients
